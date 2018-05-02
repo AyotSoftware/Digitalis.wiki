@@ -1,0 +1,60 @@
+Digitalis is the database layer for Foxglove.  The aim is to provide a unifying abstraction layer atop existing database APIs, which will form that basis for an ORM.
+
+```
+[                   ORM                   ]
+[   [Table]  [Table] ... [query] [query]  ]
+
+
+[     Database Abstraction Layer (DAL)    ]
+
+
+[                 Driver                  ]
+
+```
+
+The Driver puts the same interface on all the various database libraries, and returns rows of data in response to queries.
+
+The DAL manages a pool of database connections and translating ORM queries back into ORM objects. A query can be in explicit SQL, in which case only a set of rows is available, or as an ORM query.  In the latter case the result set can be a series of rows, a simple object or an ORM object (the default).  When a database result set is translated to an object, we get back the fully structured object ie repeated data are condensed to a single object, child rows appear in an array etc.
+
+The ORM is essentially a query builder.
+
+In the ORM we have a set of objects, one for each table.  In the table is the set of fields in the database.  The fields are accessed through properties and contain eg their type as well as their value, and if they are nullable.  We also have a set of relations, defined in the table that contains a reference to another table. If we attach a version number to a field we can do eg automatic upgrades to the underlying data structure.
+
+When querying for data, we start with the primary table and call its select method with a set of fields.  These can be on the table or on related tables. eg
+
+```Javascript
+mytable.select(mytable.name, mytable.lastUpdateUser.name, mytable.orders.orderlines.product)
+```
+
+We don't want to create deep objects all the time so eg lastUpdateUser in the example above is created on demand using a generic getter in a proxy.  See [StackOverflow](https://stackoverflow.com/a/40714458/5784558)
+
+```Javascript
+class ExtendableProxy {
+    constructor() {
+        return new Proxy(this, {
+            set: (object, key, value, proxy) => {
+                object[key] = value;
+                console.log('PROXY SET');
+                return true;
+            }
+        });
+    }
+}
+
+class ChildProxyClass extends ExtendableProxy {}
+
+let myProxy = new ChildProxyClass();
+
+// Should set myProxy.a to 3 and print 'PROXY SET' to the console:
+myProxy.a = 3;
+```
+
+The presence of the subtable fields in the field set, together with the relation information embedded in the objects, should enable us to generate the select statement including all from and join clauses.  Left joins are generated when the field can be nullable.  Thereafter we add where, orderby, groupby and having clauses by using additional functions.  We still need to work out exactly how to do complicated Where clauses to get the ANDs and ORs sorted out properly.  At some point we also need a solution for scalar functions.
+
+This returns a query object.
+
+Query objects can be used in the place of tables to form sub queries and can be combined with eg Union clauses.
+
+When a query is executed, the DAL uses the field and table structure within it to create "on change of" processing that enables us to build the object structure, whether simple JS objects or full blown ORM objects.  For the latter to work the ORM objects need to be registered with the DAL.
+
+We want to create a package for DAL and ORM; we then need seperate packages for each driver to remove unnecessary dependencies. We should then be able to create a "digitalis_all" package that pulls down the core and all drivers. Pulling down a driver will also pull down the core.
