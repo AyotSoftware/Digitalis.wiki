@@ -32,7 +32,7 @@ When querying for data, we start with the primary table and call its select meth
 mytable.select(mytable.name, mytable.lastUpdateUser.name, mytable.orders.orderlines.product)
 ```
 
-We can specify all the fields in a table or subtable. What's best? `mytable["*"]` or `mytable.all()` ?
+We can specify all the fields in a table or subtable. What's best? `mytable["*"]` or `mytable.all()` or simply `mytable` ?
 
 We don't want to create deep objects all the time so eg lastUpdateUser in the example above is created on demand using a generic getter in a proxy.  See [StackOverflow](https://stackoverflow.com/a/40714458/5784558)
 
