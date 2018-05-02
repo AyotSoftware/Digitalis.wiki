@@ -73,7 +73,7 @@ FROM mytable
 JOIN(user as "mytable_lastUpdateUser" on ....)
 ```
 
-This is rather longwinded so on the query we should have a flag to say whether to use meaningful aliases or just the next available letter, keeping a lookup table of letter to ORM object for this query.  The dotted syntax of the field alias allows us to find & create the correct object for the data by splitting the fieldname on the dots.
+This is rather longwinded so on the query we should have a flag to say whether to use meaningful aliases or just the next available letter, keeping a lookup table of letter to ORM object for this query.  The dotted syntax of the field alias allows us to find & create the correct object for the data by splitting the fieldname on the dots. Alternatively, we should be able to use the list of fields to work out how to decode the result set rather than rely on metadata coming back from the query.
 
 Transactions could be managed in two ways.  One is to build a transaction object of a set of statements that is then executed through the DAL in one apparent function call (whether the SQL is sent to the DB as a multiline statement or one statement at a time on the same connnection).  Alternatively, the developer could create a transaction object through the DAL through which they then execute the various statements; the transaction object takes care of ensuring that all the statements execute on the same connection.
 
