@@ -14,7 +14,7 @@ Digitalis is the database layer for Foxglove.  The aim is to provide a unifying 
 
 The Driver puts the same interface on all the various database libraries, and returns rows of data in response to queries.
 
-The DAL manages a pool of database connections and translating ORM queries back into ORM objects. A query can be in explicit SQL, in which case only a set of rows is available, or as an ORM query.  In the latter case the result set can be a series of rows, a simple object or an ORM object (the default).  When a database result set is translated to an object, we get back the fully structured object ie repeated data are condensed to a single object, child rows appear in an array etc.
+The DAL manages a pool of database connections and translating ORM queries back into ORM objects. A query can be in explicit SQL, in which case only a set of rows is available, or as an ORM query.  In the latter case the result set can be a series of rows, a simple object or an ORM object (the default).  When a database result set is translated to an object, we get back the fully structured object ie repeated data are condensed to a single object, child rows appear in an array etc.  There is also the option to get back all the data at once in an array, or one row / outer object at a time.
 
 The ORM is essentially a query builder.
 
@@ -67,5 +67,6 @@ JOIN(user as "mytable_lastUpdateUser" on ....)
 
 This is rather longwinded so on the query we should have a flag to say whether to use meaningful aliases or just the next available letter, keeping a lookup table of letter to ORM object for this query.  The dotted syntax of the field alias allows us to find & create the correct object for the data by splitting the fieldname on the dots.
 
+Transactions could be managed in two ways.  One is to build a transaction object of a set of statements that is then executed through the DAL in one apparent function call (whether the SQL is sent to the DB as a multiline statement or one statement at a time on the same connnection).  Alternatively, the developer could create a transaction object through the DAL through which they then execute the various statements; the transaction object takes care of ensuring that all the statements execute on the same connection.
 
 We want to create a package for DAL and ORM; we then need seperate packages for each driver to remove unnecessary dependencies. We should then be able to create a "digitalis_all" package that pulls down the core and all drivers. Pulling down a driver will also pull down the core.
