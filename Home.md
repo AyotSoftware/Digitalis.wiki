@@ -57,4 +57,15 @@ Query objects can be used in the place of tables to form sub queries and can be 
 
 When a query is executed, the DAL uses the field and table structure within it to create "on change of" processing that enables us to build the object structure, whether simple JS objects or full blown ORM objects.  For the latter to work the ORM objects need to be registered with the DAL.
 
+Within the SQL generated from the query we need to use aliases for fields and tables. Using quotes or backticks we should be able to include dots in the name, so we alias `mytable.lastUpdateUser.name` to
+
+```SQL
+mytable_lastUpdateUser.name as "mytable.lastUpdateUser.name" ...
+FROM mytable 
+JOIN(user as "mytable_lastUpdateUser" on ....)
+```
+
+This is rather longwinded so on the query we should have a flag to say whether to use meaningful aliases or just the next available letter, keeping a lookup table of letter to ORM object for this query.  The dotted syntax of the field alias allows us to find & create the correct object for the data by splitting the fieldname on the dots.
+
+
 We want to create a package for DAL and ORM; we then need seperate packages for each driver to remove unnecessary dependencies. We should then be able to create a "digitalis_all" package that pulls down the core and all drivers. Pulling down a driver will also pull down the core.
