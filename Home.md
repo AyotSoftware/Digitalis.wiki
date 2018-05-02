@@ -14,7 +14,7 @@ Digitalis is the database layer for Foxglove.  The aim is to provide a unifying 
 
 The Driver puts the same interface on all the various database libraries, and returns rows of data in response to queries.
 
-The DAL manages a pool of database connections and translating ORM queries back into ORM objects. A query can be in explicit SQL, in which case only a set of rows is available, or as an ORM query.  In the latter case the result set can be a series of rows, a simple object or an ORM object (the default).  When a database result set is translated to an object, we get back the fully structured object ie repeated data are condensed to a single object, child rows appear in an array etc.  There is also the option to get back all the data at once in an array, or one row / outer object at a time.
+The DAL manages a pool of database connections and translating ORM queries back into ORM objects. A query can be in explicit SQL, in which case only a set of rows is available, or as an ORM query.  In the latter case the result set can be a series of rows, a simple object or an ORM object (the default).  When a database result set is translated to an object, we get back the fully structured object ie repeated data are condensed to a single object, child rows appear in an array etc.  There is also the option to get back all the data at once in an array, or one row / outer object at a time. Options for this include callbacks, promises and  generator that allows the result set to be iterated.
 
 The ORM is essentially a query builder.
 
